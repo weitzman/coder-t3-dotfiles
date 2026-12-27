@@ -45,8 +45,15 @@ git submodule update --init
 ./coder-t3-dotfiles/install.sh
 ```
 
-Your repository pins a commit of this one. To move to a newer one, run
-`git submodule update --remote coder-t3-dotfiles` and commit the result.
+Your repository pins a commit of this one, so a change pushed here doesn't reach
+your workspaces by itself. To roll it out, update the pin in your repository:
+
+```bash
+git submodule update --remote coder-t3-dotfiles
+git commit -am "Update coder-t3-dotfiles" && git push
+```
+
+Then run `coder dotfiles -y <URL of your repository>` again in each workspace.
 
 ## Actions
 
