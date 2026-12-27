@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Stop the DDEV project of a Git worktree, keeping its database.
+# Meant to run when the worktree's T3 Code thread settles.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+# Threads can also run in the main checkout; never stop that site.
+[ "$(git rev-parse --git-dir)" != "$(git rev-parse --git-common-dir)" ] || exit 0
+[ -f .ddev/config.local.yaml ] || exit 0
+ddev stop
+# Some tools make directories read-only (Drupal does with sites/*), which would
+# stop the worktree being deleted.
+find . -type d ! -perm -u+w -exec chmod u+w {} +

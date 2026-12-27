@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Set up and start the DDEV project of a Git worktree in a DDEV Coder workspace.
+# Meant to run when a tool such as T3 Code creates a worktree; safe to re-run.
+#
+# Usage: ddev-worktree-up [--env NAME=VALUE]... [STEP]...
+#
+#   --env   Set a variable in the web container. "{url}" in VALUE becomes the
+#           site's external URL. Variables are set once, when the site first
+#           gets an external URL.
+#   STEP    A shell command to run in the worktree after "ddev start", such as
+#           'ddev composer install'. Steps run in order; a failure stops the rest.
+set -euo pipefail
+
+envs=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --env)
+      [[ "${2:-}" == ?*=* ]] || { echo "--env needs NAME=VALUE" >&2; exit 2; }
+      envs+=("$2")
+      shift 2
+      ;;
+    --) shift; break ;;
+    -*) echo "Unknown option: $1" >&2; exit 2 ;;
+    *) break ;;
+  esac
+done
+
+cd "$(git rev-parse --show-toplevel)"
+: "${VSCODE_PROXY_URI:?not in a Coder workspace}"
+[ -f .ddev/config.yaml ] || { echo "No DDEV project in $PWD" >&2; exit 1; }
+
+common_dir=$(git rev-parse --path-format=absolute --git-common-dir)
+# The main checkout is not a worktree; leave its config alone.
+if [ "$(git rev-parse --path-format=absolute --git-dir)" = "$common_dir" ]; then
+  echo "Not a linked worktree: $PWD" >&2
+  exit 1
+fi
+
+slug() { echo "$1" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g'; }
+
+# DDEV ignores this file in Git, so a new worktree doesn't have one.
+config=.ddev/config.local.yaml
+if [ ! -f "$config" ]; then
+  echo "# Written by ddev-worktree-up." > "$config"
+  # DDEV names a project after its directory unless the config names it. Either
+  # way, the worktree must not end up with the main checkout's name.
+  name=$(slug "$(basename "$PWD")")
+  if [ "$name" = "$(slug "$(basename "$(dirname "$common_dir")")")" ]; then
+    name="$name-$(slug "$(basename "$(dirname "$PWD")")")"
+    echo "name: $name" >> "$config"
+  elif grep -q '^name:' .ddev/config.yaml; then
+    echo "name: $name" >> "$config"
+  fi
+fi
+
+# Gives a project that isn't registered in the workspace a fixed port, which has
+# a Coder port URL.
+ddev coder-setup
+port=$(sed -n 's/^host_webserver_port: "\([0-9]*\)"/\1/p' .ddev/config.coder.yaml)
+if ! grep -q '^additional_fqdns:' "$config"; then
+  if [ -n "$port" ]; then
+    # Lets the site recognize the external hostname, which browsers send in
+    # lowercase.
+    url="${VSCODE_PROXY_URI/'{{port}}'/$port}"
+    host=$(echo "${url#https://}" | tr '[:upper:]' '[:lower:]')
+    printf 'additional_fqdns:\n  - %s\n' "$host" >> "$config"
+  else
+    host=""
+    echo "'ddev coder-setup' set no port, so the site has no external URL." >&2
+    echo "It needs a DDEV Coder image newer than v0.6. After 'coder update', run this again." >&2
+  fi
+  # Written with the hostname, so a later run can still fill in {url}.
+  if [ -n "$host" ] && [ ${#envs[@]} -gt 0 ]; then
+    echo "web_environment:" >> "$config"
+    for env in "${envs[@]}"; do
+      echo "  - ${env//'{url}'/https://$host}" >> "$config"
+    done
+  fi
+fi
+
+ddev start -y
+for step in "$@"; do
+  echo "+ $step"
+  bash -euo pipefail -c "$step"
+done
+
+echo "Site: $(ddev exec printenv DDEV_PRIMARY_URL | tr -d '\r')"
+external=$(sed -n '/^additional_fqdns:/{n;s/^ *- *//p}' "$config")
+[ -z "$external" ] || echo "External: https://$external"

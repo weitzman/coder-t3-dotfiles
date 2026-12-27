@@ -1,0 +1,24 @@
+#!/bin/sh
+# Runs the t3 version the local T3 Code server last started with. The desktop
+# app updates the server over SSH without updating this command, and old
+# versions get deleted. `t3 install` or `t3 update` may replace this file with
+# one pinned to a single version.
+base="$HOME/.t3"
+versions="$base/runtime/versions"
+
+version=$(sed -n 's/.*"serverVersion"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' \
+  "$base/userdata/server-runtime.json" 2>/dev/null | head -n 1)
+if [ -n "$version" ] && [ -x "$versions/$version/t3" ]; then
+  exec "$versions/$version/t3" "$@"
+fi
+
+# No server record, or its version is gone: use the newest complete install.
+for marker in $(ls -t "$versions"/*/.install-complete 2>/dev/null); do
+  dir=${marker%/.install-complete}
+  if [ -x "$dir/t3" ]; then
+    exec "$dir/t3" "$@"
+  fi
+done
+
+echo "t3: no installed version found in $versions" >&2
+exit 127
