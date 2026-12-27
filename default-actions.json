@@ -1,0 +1,31 @@
+[
+  {
+    "id": "worktree-up",
+    "name": "Start site",
+    "command": "~/.local/bin/ddev-worktree-up",
+    "icon": "play",
+    "runOnWorktreeCreate": true
+  },
+  {
+    "id": "site-open",
+    "name": "Open site",
+    "command": "~/.local/bin/ddev-site-open",
+    "icon": "play",
+    "runOnWorktreeCreate": false
+  },
+  {
+    "id": "site-open-external",
+    "name": "Open external site",
+    "command": "~/.local/bin/ddev-site-open --external",
+    "icon": "play",
+    "runOnWorktreeCreate": false
+  },
+  {
+    "id": "worktree-down",
+    "name": "Stop site",
+    "command": "~/.local/bin/ddev-worktree-down",
+    "icon": "configure",
+    "runOnWorktreeCreate": false,
+    "runOnSettle": true
+  }
+]

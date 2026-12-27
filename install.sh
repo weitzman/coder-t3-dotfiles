@@ -13,7 +13,7 @@ link() {
   ln -sfn "$1" "$2"
 }
 
-for script in ddev-worktree-up ddev-worktree-down ddev-site-open; do
+for script in ddev-worktree-up ddev-worktree-down ddev-site-open t3-default-actions; do
   link "$repo/bin/$script" "$HOME/.local/bin/$script"
 done
 link "$repo/coder-startup.sh" "$HOME/.coder-startup.sh"
@@ -31,4 +31,5 @@ if ! grep -qs T3CODE_SERVER_BROWSER_SANDBOX "$HOME/.bash_profile"; then
 export T3CODE_SERVER_BROWSER_SANDBOX=0
 PROFILE
 fi
+"$repo/bin/t3-default-actions" "$repo/default-actions.json"
 echo "Installed from $repo"

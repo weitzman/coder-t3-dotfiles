@@ -9,40 +9,57 @@ its own running DDEV site.
 | `bin/ddev-worktree-up` | Sets up and starts a worktree's DDEV project |
 | `bin/ddev-worktree-down` | Stops it, keeping the database |
 | `bin/ddev-site-open` | Opens the site in the T3 thread's browser; `--external` uses its Coder URL |
+| `bin/t3-default-actions` | Sets T3's default actions from `default-actions.json` |
 | `bin/t3` | Runs the `t3` version that the T3 server last started with |
-| `coder-startup.sh` | Runs at every workspace start: starts T3 and installs its browser's libraries |
+| `coder-startup.sh` | Runs at every workspace start: sets the default actions, starts T3 and installs its browser's libraries |
 
 ## Install
 
-In each workspace, clone this repository into your home directory and run:
+In each workspace, run this once:
 
 ```bash
-./install.sh
+coder dotfiles -y <URL of this repository>
 ```
 
-It links the scripts, so `git pull` updates them. Keep the clone where it is.
+Then restart the workspace, or run `~/.coder-startup.sh`. Run `coder dotfiles`
+again to pull updates. Without Coder, clone the repository and run
+`./install.sh`; the clone has to stay where it is.
 
-## Add the actions to a project
+## Actions
 
-In T3 Code, open the project's settings and add these under **Actions**. T3
-stores them per workspace, not in Git.
+Every T3 project in the workspace gets these actions, unless it has its own:
 
 | Name | Command | Runs |
 |---|---|---|
-| Start site | `~/.local/bin/ddev-worktree-up` | on worktree creation |
-| Open site | `~/.local/bin/ddev-site-open` | |
-| Open external site | `~/.local/bin/ddev-site-open --external` | |
-| Stop site | `~/.local/bin/ddev-worktree-down` | when the thread settles |
+| Start site | `ddev-worktree-up` | on worktree creation |
+| Open site | `ddev-site-open` | |
+| Open external site | `ddev-site-open --external` | |
+| Stop site | `ddev-worktree-down` | when the thread settles |
 
-Anything specific to a project goes in its **Start site** command. Each argument
-is a shell command that runs after `ddev start`, and `--env` sets a variable in
-the web container. For example, for a Drupal site:
+They come from `default-actions.json`, which is written to T3's settings file.
+Default actions that you change or remove in T3 are left alone after that. In a
+project without DDEV, Start site and Stop site do nothing.
+
+### Setup steps for a project
+
+To install a site after `ddev start`, add `.ddev/worktree-setup.sh` to the
+project. It runs in the worktree with Bash, each time Start site runs, so make
+each step safe to repeat:
+
+```bash
+set -e
+ddev composer install --no-interaction
+```
+
+Commit it, or keep it only in the main checkout, which its worktrees also use.
+
+Or give the project its own actions in T3, which replace all the default ones.
+Its Start site command can then take the steps as arguments, and set variables in
+the web container with `--env`:
 
 ```bash
 ~/.local/bin/ddev-worktree-up --env 'DRUPAL_URI={url}' 'ddev composer install --no-interaction'
 ```
-
-The action can be run again at any time, so make each step safe to repeat.
 
 ## External URLs
 

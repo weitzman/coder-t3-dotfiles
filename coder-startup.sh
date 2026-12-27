@@ -4,7 +4,8 @@
 #
 # 1. Starts T3 Code, so the workspace is reachable through T3 Connect (phone,
 #    other devices) before the desktop app has connected.
-# 2. Installs the libraries T3's browser (headless Chrome) needs. They live
+# 2. Sets T3's default actions, in case T3 had no settings file at install.
+# 3. Installs the libraries T3's browser (headless Chrome) needs. They live
 #    outside $HOME, so a recreated container loses them. The sandbox setting
 #    that goes with this is in ~/.bash_profile.
 
@@ -86,5 +87,7 @@ start_t3_server() {
   exec 9>&-
 }
 
+repo=$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")
+"$repo/bin/t3-default-actions" "$repo/default-actions.json"
 start_t3_server
 install_browser_libs

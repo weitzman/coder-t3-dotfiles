@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""Set T3 Code's default actions, which projects without their own actions use.
+
+Usage: t3-default-actions <actions.json>
+
+Changes only defaultProjectScripts in T3's settings file, which a running T3
+server reloads. Default actions that someone set or removed in T3 are left
+alone: a copy of what this script last set shows whether they changed.
+"""
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+KEY = "defaultProjectScripts"
+settings_path = Path.home() / ".t3/userdata/settings.json"
+state_path = Path.home() / ".local/state/t3-default-actions.json"
+
+actions = json.loads(Path(sys.argv[1]).read_text())
+if not settings_path.exists():
+    print("T3 has no settings file yet; default actions are set at a later workspace start.")
+    sys.exit()
+
+settings = json.loads(settings_path.read_text())
+current = settings.get(KEY) or []
+applied = json.loads(state_path.read_text()) if state_path.exists() else []
+
+if current != applied:
+    print("T3's default actions were changed in T3; leaving them alone.")
+    sys.exit()
+if current != actions:
+    shutil.copy2(settings_path, settings_path.with_name("settings.json.bak"))
+    settings[KEY] = actions
+    # Replace the file in one step, so T3 never reads half of it.
+    temporary = settings_path.with_name("settings.json.new")
+    shutil.copy2(settings_path, temporary)
+    temporary.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n")
+    os.replace(temporary, settings_path)
+    print("Set T3's default actions.")
+state_path.parent.mkdir(parents=True, exist_ok=True)
+state_path.write_text(json.dumps(actions, indent=2) + "\n")
