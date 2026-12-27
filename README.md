@@ -25,6 +25,29 @@ Then restart the workspace, or run `~/.coder-startup.sh`. Run `coder dotfiles`
 again to pull updates. Without Coder, clone the repository and run
 `./install.sh`; the clone has to stay where it is.
 
+### From your own dotfiles repository
+
+Add this repository as a submodule, using its HTTPS URL so that workspaces need
+no SSH key to fetch it:
+
+```bash
+git submodule add <HTTPS URL of this repository> coder-t3-dotfiles
+```
+
+`coder dotfiles` doesn't fetch submodules, so do that in your own executable
+`install.sh`:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")"
+git submodule update --init
+./coder-t3-dotfiles/install.sh
+```
+
+Your repository pins a commit of this one. To move to a newer one, run
+`git submodule update --remote coder-t3-dotfiles` and commit the result.
+
 ## Actions
 
 Every T3 project in the workspace gets these actions, unless it has its own:
