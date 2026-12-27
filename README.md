@@ -39,9 +39,7 @@ is a shell command that runs after `ddev start`, and `--env` sets a variable in
 the web container. For example, for a Drupal site:
 
 ```bash
-~/.local/bin/ddev-worktree-up --env 'DRUPAL_URI={url}' \
-  'ddev composer install --no-interaction' \
-  '[ -f web/sites/default/files/.installed ] || { ddev drush site:install -y && touch web/sites/default/files/.installed; }'
+~/.local/bin/ddev-worktree-up --env 'DRUPAL_URI={url}' 'ddev composer install --no-interaction'
 ```
 
 The action can be run again at any time, so make each step safe to repeat.
