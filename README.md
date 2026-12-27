@@ -89,3 +89,7 @@ the web container with `--env`:
 External URLs need a DDEV Coder image with
 [ddev/coder-ddev#290](https://github.com/ddev/coder-ddev/pull/290). Without it,
 worktrees only have their internal `*.ddev.site` URL.
+
+## License
+
+[MIT](LICENSE)
