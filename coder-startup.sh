@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Personal startup hook. The DDEV Coder freeform template runs this, detached,
-# on every workspace start. Output goes to /tmp/coder-startup-user.log.
+# Personal startup hook. The DDEV Coder templates run this, detached, on every
+# workspace start. Output goes to /tmp/coder-startup-user.log.
 #
 # 1. Starts T3 Code, so the workspace is reachable through T3 Connect (phone,
 #    other devices) before the desktop app has connected.

@@ -1,23 +1,51 @@
 #!/usr/bin/env bash
 # Open this checkout's DDEV site in the browser of the T3 Code thread, at its
-# internal *.ddev.site URL. With --external, only print its Coder URL, to copy
-# into your own browser.
+# internal URL. With --external, only print its Coder URL, to copy into your own
+# browser.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
+
+if [ ! -f .ddev/config.yaml ]; then
+  echo "This checkout has no DDEV project." >&2
+  if [ "$(git rev-parse --git-dir)" != "$(git rev-parse --git-common-dir)" ]; then
+    echo "If Git ignores .ddev, as in Drupal core, only the main checkout has a site." >&2
+  fi
+  exit 1
+fi
+
+# The DDEV Coder template or "ddev coder-setup" writes this file.
+coder_config=.ddev/config.coder.yaml
+port=$([ ! -f "$coder_config" ] ||
+  sed -n 's/^host_webserver_port: "\([0-9]*\)"/\1/p' "$coder_config")
+
 if [ "${1:-}" = --external ]; then
+  # ddev-worktree-up sets a worktree's hostname.
   host=$([ ! -f .ddev/config.local.yaml ] ||
     sed -n '/^additional_fqdns:/{n;s/^ *- *//p}' .ddev/config.local.yaml)
-  if [ -z "$host" ]; then
-    echo "This checkout has no external URL. ddev-worktree-up sets one up, in worktrees only." >&2
+  url=${host:+https://$host}
+  if [ -z "$url" ] && [ -n "$port" ]; then
+    url=$(sed -n "/^external_urls:/,/^[^ ]/s/^ *\"$port\": *\"\(.*\)\"/\1/p" "$coder_config")
+  fi
+  if [ -z "$url" ]; then
+    echo "This checkout has no external URL. In a worktree, ddev-worktree-up sets one up." >&2
     exit 1
   fi
   echo "External URL, for any browser signed in to Coder:"
-  echo "https://$host"
+  echo "$url"
   exit
 fi
-if ! url=$(ddev exec printenv DDEV_PRIMARY_URL | tr -d '\r') || [ -z "$url" ]; then
-  echo "The site isn't available. Is its DDEV project set up?" >&2
+
+if ! url=$(ddev exec printenv DDEV_PRIMARY_URL | tr -d '\r'); then
+  echo "The site isn't available. Is its DDEV project running?" >&2
   exit 1
 fi
-# That browser runs in this workspace, where the hostname resolves.
+# Without DDEV's router, as in the drupal-core template, there is no primary URL.
+if [ -z "$url" ] && [ -n "$port" ]; then
+  url="http://127.0.0.1:$port"
+fi
+if [ -z "$url" ]; then
+  echo "DDEV reports no URL for this site." >&2
+  exit 1
+fi
+# That browser runs in this workspace, where these URLs work.
 "$HOME/.local/bin/t3" browser open "$url"

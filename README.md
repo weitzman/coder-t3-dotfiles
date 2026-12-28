@@ -1,8 +1,9 @@
 # T3 Code in DDEV Coder workspaces
 
 Scripts for using [T3 Code](https://t3.codes) with Git worktrees in a
-[DDEV Coder](https://docs.coder.ddev.com) freeform workspace. Each worktree gets
-its own running DDEV site.
+[DDEV Coder](https://docs.coder.ddev.com) workspace. In the freeform template,
+each worktree gets its own running DDEV site. The `drupal-core` template supports
+[only some of this](#templates).
 
 | File | Purpose |
 |---|---|
@@ -90,6 +91,21 @@ the web container with `--env`:
 ```bash
 ~/.local/bin/ddev-worktree-up --env 'DRUPAL_URI={url}' 'ddev composer install --no-interaction'
 ```
+
+## Templates
+
+| | `freeform` | `drupal-core` |
+|---|---|---|
+| T3 starts with the workspace | Yes | Yes |
+| Libraries for T3's browser | Yes | Yes |
+| A DDEV site per worktree | Yes | No |
+| Open site, Show external link | Yes | Main checkout only |
+| Start site, Stop site | Yes | No |
+
+The `drupal-core` template runs one site, from the main checkout. Git ignores that
+checkout's `.ddev` directory, so worktrees have no DDEV project. In a worktree,
+Start site and Stop site do nothing, and the other two actions say there is no
+site.
 
 ## External URLs
 
