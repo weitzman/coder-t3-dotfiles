@@ -16,15 +16,21 @@ each worktree gets its own running DDEV site. The `drupal-core` template support
 
 ## Install
 
-In each workspace, run this once:
+Do either of these in each workspace, with the same URL if you switch between
+them:
 
-```bash
-coder dotfiles -y <URL of this repository>
-```
+- **In the Coder UI:** enter the URL of this repository in **Dotfiles URL**, when
+  you create the workspace or later under **Settings → Parameters**. If the field
+  is missing, update the workspace first. Every start then pulls updates. In a new
+  workspace, `coder-startup.sh` first runs on the second start.
+- **In a terminal:** run this once, and again to pull updates:
 
-Then restart the workspace, or run `~/.coder-startup.sh`. Run `coder dotfiles`
-again to pull updates. Without Coder, clone the repository and run
-`./install.sh`; the clone has to stay where it is.
+  ```bash
+  coder dotfiles -y <URL of this repository>
+  ```
+
+Then restart the workspace, or run `~/.coder-startup.sh`. Without Coder, clone the
+repository and run `./install.sh`; the clone has to stay where it is.
 
 ### From your own dotfiles repository
 
@@ -54,7 +60,8 @@ git submodule update --remote coder-t3-dotfiles
 git commit -am "Update coder-t3-dotfiles" && git push
 ```
 
-Then run `coder dotfiles -y <URL of your repository>` again in each workspace.
+Then restart each workspace that has your repository as its **Dotfiles URL**. In
+others, run `coder dotfiles -y <URL of your repository>` again.
 
 ## Actions
 
