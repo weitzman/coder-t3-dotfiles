@@ -61,8 +61,8 @@ Every T3 project in the workspace gets these actions, unless it has its own:
 
 | Name | Command | Runs |
 |---|---|---|
-| Start site | `ddev-worktree-up` | on worktree creation |
 | Open site | `ddev-site-open` | |
+| Start site | `ddev-worktree-up` | on worktree creation |
 | Show external link | `ddev-site-open --external` | |
 | Stop site | `ddev-worktree-down` | when the thread settles |
 

@@ -1,17 +1,17 @@
 [
   {
-    "id": "worktree-up",
-    "name": "Start site",
-    "command": "~/.local/bin/ddev-worktree-up",
-    "icon": "play",
-    "runOnWorktreeCreate": true
-  },
-  {
     "id": "site-open",
     "name": "Open site",
     "command": "~/.local/bin/ddev-site-open",
     "icon": "play",
     "runOnWorktreeCreate": false
+  },
+  {
+    "id": "worktree-up",
+    "name": "Start site",
+    "command": "~/.local/bin/ddev-worktree-up",
+    "icon": "play",
+    "runOnWorktreeCreate": true
   },
   {
     "id": "site-open-external",
