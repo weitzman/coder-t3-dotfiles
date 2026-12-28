@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Open this checkout's DDEV site in the browser of the T3 Code thread, at its
-# internal *.ddev.site URL, or with --external at its Coder URL.
+# internal *.ddev.site URL. With --external, only print its Coder URL, to copy
+# into your own browser.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 if [ "${1:-}" = --external ]; then
@@ -10,11 +11,13 @@ if [ "${1:-}" = --external ]; then
     echo "This checkout has no external URL. ddev-worktree-up sets one up, in worktrees only." >&2
     exit 1
   fi
-  url="https://$host"
-  echo "External URL, for any browser signed in to Coder: $url"
-elif ! url=$(ddev exec printenv DDEV_PRIMARY_URL | tr -d '\r') || [ -z "$url" ]; then
+  echo "External URL, for any browser signed in to Coder:"
+  echo "https://$host"
+  exit
+fi
+if ! url=$(ddev exec printenv DDEV_PRIMARY_URL | tr -d '\r') || [ -z "$url" ]; then
   echo "The site isn't available. Is its DDEV project set up?" >&2
   exit 1
 fi
-# That browser runs in this workspace, where DDEV makes both hostnames resolve.
+# That browser runs in this workspace, where the hostname resolves.
 "$HOME/.local/bin/t3" browser open "$url"

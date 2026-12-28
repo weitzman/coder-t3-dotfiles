@@ -8,7 +8,7 @@ its own running DDEV site.
 |---|---|
 | `bin/ddev-worktree-up` | Sets up and starts a worktree's DDEV project |
 | `bin/ddev-worktree-down` | Stops it, keeping the database |
-| `bin/ddev-site-open` | Opens the site in the T3 thread's browser; `--external` uses its Coder URL |
+| `bin/ddev-site-open` | Opens the site in the T3 thread's browser; `--external` only prints its Coder URL, to copy into your own browser |
 | `bin/t3-default-actions` | Sets T3's default actions from `default-actions.json` |
 | `bin/t3` | Runs the `t3` version that the T3 server last started with |
 | `coder-startup.sh` | Runs at every workspace start: sets the default actions, starts T3 and installs its browser's libraries |
@@ -63,7 +63,7 @@ Every T3 project in the workspace gets these actions, unless it has its own:
 |---|---|---|
 | Start site | `ddev-worktree-up` | on worktree creation |
 | Open site | `ddev-site-open` | |
-| Open external site | `ddev-site-open --external` | |
+| Show external link | `ddev-site-open --external` | |
 | Stop site | `ddev-worktree-down` | when the thread settles |
 
 They come from `default-actions.json`, which is written to T3's settings file.

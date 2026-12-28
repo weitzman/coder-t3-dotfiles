@@ -15,7 +15,7 @@
   },
   {
     "id": "site-open-external",
-    "name": "Open external site",
+    "name": "Show external link",
     "command": "~/.local/bin/ddev-site-open --external",
     "icon": "play",
     "runOnWorktreeCreate": false
